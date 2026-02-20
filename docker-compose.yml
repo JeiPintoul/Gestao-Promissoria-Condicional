@@ -1,0 +1,56 @@
+services:
+  # ===== BACKEND (Spring Boot + SQLite) =====
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: comercio-backend
+    restart: always
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    volumes:
+      # Volume para persistência do banco de dados
+      - ./data:/app/data
+      # Volume para backups automáticos
+      - ./backup:/app/backup
+    environment:
+      # Caminho do banco de dados (usado pelo DatabaseConfig.java)
+      - DB_PATH=/app/data/comercio.db
+      # Caminho do backup (usado pelo BackupService.java)
+      - BACKUP_PATH=/app/backup
+      # Chave JWT (obrigatório em produção)
+      - JWT_SECRET=${JWT_SECRET:-default-dev-secret-change-in-production}
+      - JAVA_OPTS=-Xmx512m -Xms256m
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - comercio-network
+
+  # ===== FRONTEND (Next.js) =====
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # IP do servidor - substitua pelo IP real da máquina na rede
+        - NEXT_PUBLIC_API_URL=http://${SERVER_IP:-localhost}:${SERVER_PORT:-8080}
+    container_name: comercio-frontend
+    restart: always
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=production
+    networks:
+      - comercio-network
+
+networks:
+  comercio-network:
+    driver: bridge
+    name: comercio-network

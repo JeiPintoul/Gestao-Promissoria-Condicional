@@ -1,0 +1,5 @@
+{"properties": [{
+  "name": "api.security.token.secret",
+  "type": "java.lang.String",
+  "description": "Meu token para gerenciar a criação de tokens para controle de autenticação."
+}]}

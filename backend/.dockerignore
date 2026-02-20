@@ -1,0 +1,28 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# Build outputs
+target/
+
+# Logs
+*.log
+logs/
+
+# Documentação
+*.md
+!README.md
+
+# Banco de dados local (não copiar para a imagem)
+*.db
+comercio.db
+
+# Backup
+backup/
